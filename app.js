@@ -4,7 +4,7 @@
   const canvas = el('canvas'), screen = el('screen'), guide = el('guide');
   const warn = msg => { el('warning').textContent = msg; el('warning').hidden = !msg; };
   const focus = () => canvas.focus({preventScroll:true});
-  let send, muted = false, ready = false, started = false;
+  let send, muted = false, ready = false, started = false, failed = false, lastProgress = 0;
   window.marketLocked = window.marketDenied = window.marketFullscreen = false;
   window.marketConnect = (callback, persistent) => {
     send = callback;
@@ -12,6 +12,7 @@
   };
   window.marketMode = mode => { document.body.dataset.mode = String(mode); };
   window.marketReady = () => {
+    if (failed) return;
     ready = true;
     requestAnimationFrame(() => requestAnimationFrame(() => {
       el('loading').hidden = true;
@@ -75,6 +76,7 @@
     if (['Tab','Space','ArrowDown','ArrowUp','F1','F5'].includes(e.code)) e.preventDefault();
   });
   function fail(msg) {
+    failed = true;
     ready = false;
     el('loading').hidden = false;
     el('status').textContent='暂时无法开店';
@@ -86,7 +88,23 @@
   function load() {
     if(started) return;
     started = true;
+    lastProgress=performance.now();
+    // A failed engine fetch can reject before the Web bootstrap propagates the error.
+    window.addEventListener('unhandledrejection', event => {
+      if (ready || failed) return;
+      if (/fetch|load|network|wasm|webassembly|compileerror|stream|memory|ERR_/i.test(String(event.reason))) {
+        fail('下载或启动中断，请检查网络，重新加载游戏。');
+      }
+    });
+    const stall = setInterval(()=>{
+      if (failed || ready) return clearInterval(stall);
+      if (performance.now()-lastProgress > 35000) {
+        el('reload').hidden=false;
+        el('info').textContent='启动耗时较长。可继续等待，或检查网络后重新加载。';
+      }
+    },1500);
     el('mobileStart').hidden=true;
+    el('fill').parentElement.hidden=false;
     el('status').textContent='惠民鲜市正在备货';
     if (typeof Engine==='undefined') return fail('无法下载游戏引擎，请检查网络连接。');
     const missing = Engine.getMissingFeatures({threads:false});
@@ -94,9 +112,12 @@
     const engine = new Engine(config);
     let ratio = 0;
     engine.startGame({canvas, onProgress(now,total){
+      if (failed || ready) return;
+      lastProgress=performance.now();
+      el('reload').hidden=true;
       if (total > 0) ratio = Math.max(ratio,Math.min(1,now/total));
       el('fill').style.width = (ratio*100)+'%';
-      el('info').textContent = ratio>=1 ? '正在布置货架 · 首次启动可能需要半分钟' : '请使用电脑键盘和鼠标 · 已加载 '+Math.floor(100*ratio)+'%';
+      el('info').textContent = ratio>=1 ? '正在布置货架 · 首次启动可能需要几十秒' : '请使用电脑键盘和鼠标 · 已加载 '+Math.floor(100*ratio)+'%';
     }, onExit(code) { if(code) fail('游戏意外中断，请刷新重试。'); }}).catch(e=>{
       console.error(e);
       fail('载入失败，请检查网络、图形加速或刷新后重试。');
@@ -104,7 +125,8 @@
   }
   if (matchMedia('(pointer: coarse) and (hover: none)').matches) {
     el('status').textContent='请用电脑打开试玩';
-    el('info').textContent='需要键盘和鼠标 · 约 44 MB · 无触屏操作';
+    el('info').textContent='需要键盘和鼠标 · 暂无触屏操作';
+    el('fill').parentElement.hidden=true;
     el('mobileStart').hidden=false;
     el('mobileStart').onclick=load;
   } else load();

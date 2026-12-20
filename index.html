@@ -35,6 +35,9 @@ canvas{width:100%!important;height:100%!important;outline:0;display:block;touch-
 #loading{position:absolute;inset:0;background:#113d36;color:var(--paper);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1rem;gap:12px}
 [hidden]{display:none!important}
 #loading:before{content:"";position:absolute;inset:0 0 auto;height:clamp(12px,3vw,36px);background:radial-gradient(circle at 25% 0,#e45537 31%,transparent 32%),radial-gradient(circle at 75% 0,#ffc555 31%,transparent 32%);background-size:2.2em 1em;font-size:clamp(16px,4vw,48px)}
+#loading .tip{font-size:15px;color:#fffff0;margin-top:10px}
+.mascot{width:clamp(65px,8vw,110px);height:auto}
+@media(max-width:720px),(max-height:510px){.mascot,#loading .tip{display:none}}
 #loading h2{font-size:clamp(20px,2.4vw,32px);font-weight:900}
 #loading small{color:#f6e3bd;font-size:14px}
 .track{background:#ffffff26;width:min(70%,345px);height:11px;border-radius:10px;overflow:hidden}
@@ -73,9 +76,11 @@ summary{cursor:pointer;font-weight:700}
 <section id="screen" aria-label="试玩窗口">
 <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="老奶抢超市，按回车开始，按 Esc 暂停">请使用支持 WebGL 2 的桌面浏览器。</canvas>
 <div id="loading" role="status">
+<img src="./market.png" alt="" class="mascot" width="96" height="96">
 <h2 id="status">惠民鲜市正在备货</h2>
 <div class="track"><div id="fill"></div></div>
-<small id="info">请使用电脑键盘和鼠标 · 首次加载约 44 MB</small>
+<small id="info">请使用电脑键盘和鼠标 · 首次加载约 15 MB</small>
+<p class="tip">WASD 推车 · 左键拿货 · 60 秒内回黄区按 E 结账</p>
 <button id="mobileStart" hidden>仍要加载</button><button id="reload" hidden>重新加载</button>
 <noscript>请启用 JavaScript 后刷新页面。</noscript>
 </div>
