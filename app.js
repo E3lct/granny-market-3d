@@ -6,6 +6,18 @@
   const focus = () => canvas.focus({preventScroll:true});
   let send, muted = false, ready = false, started = false, failed = false, lastProgress = 0;
   window.marketLocked = window.marketDenied = window.marketFullscreen = false;
+  // Keep the chosen look across a quick reload while IndexedDB is still flushing the model.
+  const lookKey='granny-market-3d.look.v1';
+  window.marketStorageVersion=1;
+  window.marketLook = () => {
+    try {
+      const value=localStorage.getItem(lookKey);
+      return value && /^[01][A-Za-z0-9\u4e00-\u9fff_-]{0,16}$/.test(value) ? value : '';
+    } catch {return '';}
+  };
+  window.marketRemember = (avatar,id) => {
+    try { localStorage.setItem(lookKey,String(avatar)+id); } catch { /* Fall back to the normal profile. */ }
+  };
   window.marketConnect = (callback, persistent) => {
     send = callback;
     if (!persistent) warn('浏览器未启用持久存储，关闭页面后进度可能丢失。');
