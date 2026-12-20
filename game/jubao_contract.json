@@ -1,0 +1,180 @@
+{
+  "id": "JuBao/review-1",
+  "units": "m",
+  "up": "+Y",
+  "forward": "-Z",
+  "left": "-X",
+  "height_range": [
+    1.95,
+    2.35
+  ],
+  "width_range": [
+    0.78,
+    1.5
+  ],
+  "nodes": {
+    "JuBao": {
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "tolerance": 0.025
+    },
+    "Torso": {
+      "parent": "JuBao",
+      "pivot": [
+        0,
+        0.685,
+        0
+      ],
+      "tolerance": 0.075
+    },
+    "Wing_L": {
+      "parent": "JuBao",
+      "pivot": [
+        -0.366,
+        1.003,
+        -0.065
+      ],
+      "tolerance": 0.058,
+      "arm": true
+    },
+    "Wing_R": {
+      "parent": "JuBao",
+      "pivot": [
+        0.366,
+        1.003,
+        -0.065
+      ],
+      "tolerance": 0.058,
+      "arm": true
+    },
+    "Grip_L": {
+      "parent": "JuBao",
+      "pivot": [
+        -0.35,
+        1.08,
+        -0.61
+      ],
+      "tolerance": 0.035
+    },
+    "Grip_R": {
+      "parent": "JuBao",
+      "pivot": [
+        0.35,
+        1.08,
+        -0.61
+      ],
+      "tolerance": 0.035
+    },
+    "Foot_L": {
+      "parent": "JuBao",
+      "pivot": [
+        -0.192,
+        0.105,
+        -0.045
+      ],
+      "tolerance": 0.06
+    },
+    "Foot_R": {
+      "parent": "JuBao",
+      "pivot": [
+        0.192,
+        0.105,
+        -0.045
+      ],
+      "tolerance": 0.06
+    },
+    "Head": {
+      "parent": "Torso",
+      "pivot": [
+        0,
+        1.408,
+        -0.048
+      ],
+      "tolerance": 0.075
+    },
+    "Pack": {
+      "parent": "Torso",
+      "pivot": [
+        0,
+        0.679,
+        0.352
+      ],
+      "tolerance": 0.08
+    },
+    "Scarf": {
+      "parent": "Torso",
+      "pivot": [
+        0,
+        1.021,
+        -0.027
+      ],
+      "tolerance": 0.08
+    },
+    "Eyes": {
+      "parent": "Head",
+      "pivot": [
+        0,
+        1.408,
+        -0.048
+      ],
+      "tolerance": 0.08
+    },
+    "Blink": {
+      "parent": "Head",
+      "pivot": [
+        0,
+        1.408,
+        -0.048
+      ],
+      "tolerance": 0.08
+    },
+    "Surprise": {
+      "parent": "Head",
+      "pivot": [
+        0,
+        1.408,
+        -0.048
+      ],
+      "tolerance": 0.08
+    },
+    "Mouth": {
+      "parent": "Head",
+      "pivot": [
+        0,
+        1.336,
+        -0.477
+      ],
+      "tolerance": 0.08
+    },
+    "Mandarin": {
+      "parent": "Head",
+      "pivot": [
+        0,
+        1.958,
+        -0.045
+      ],
+      "tolerance": 0.075
+    }
+  },
+  "optional": {
+    "Tails": {
+      "parent": "Scarf",
+      "pivot": [
+        -0.218,
+        0.976,
+        0.301
+      ]
+    },
+    "Clasp": {
+      "parent": "Scarf",
+      "pivot": [
+        0.207,
+        1.044,
+        -0.389
+      ]
+    }
+  }
+}

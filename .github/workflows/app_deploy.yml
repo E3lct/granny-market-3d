@@ -1,0 +1,82 @@
+name: app-deploy
+on:
+  push:
+    branches: [main, migration/verify-web]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install verified Godot 4.7.2 and single-thread Web template
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable
+          curl -fsSL --retry 3 "${base}_linux.x86_64.zip" -o editor.zip
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  editor.zip" | sha256sum -c -
+          unzip -q editor.zip
+          install -m755 Godot_v4.7.2-stable_linux.x86_64 godot
+          curl -fsSL --retry 3 "${base}_export_templates.tpz" -o templates.zip
+          echo "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011  templates.zip" | sha256sum -c -
+          target="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mkdir -p "$target"
+          unzip -jo templates.zip templates/web_nothreads_release.zip -d "$target"
+      - name: Build Chinese desktop Web demo
+        run: |
+          set -euo pipefail
+          mkdir stage
+          "$RUNNER_TEMP/godot" --headless --path game --import 2>&1 | tee import.log
+          "$RUNNER_TEMP/godot" --headless --path game --export-release Web "$PWD/stage/index.html" 2>&1 | tee export.log
+          if grep -E 'ERROR:' import.log export.log; then exit 1; fi
+          python3 package_web.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: web
+          path: site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: gh-pages
+          path: public
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: web
+          path: web
+      - name: Update only the static branch and explicitly request a Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.branch + .source.path')" = gh-pages/
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          diff <(git -C public ls-files | sort) <(find web -type f -printf '%P\n' | sort)
+          cp -a web/. public/
+          cd public
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

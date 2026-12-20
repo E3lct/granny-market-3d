@@ -1,0 +1,6 @@
+/site/
+/stage/
+/game/.godot/
+**/export_credentials.cfg
+*.log
+.env*
